@@ -33,5 +33,12 @@
             ],
             "allowedVersions": "< 9.0.0",
         },
+        {
+            "description": "Stay on CSharpier < 1.4.0 while CI and release builds run on .NET 8.0 (1.4.0 dropped net8.0 support)",
+            "matchPackageNames": [
+                "csharpier",
+            ],
+            "allowedVersions": "< 1.4.0",
+        },
     ],
 }
