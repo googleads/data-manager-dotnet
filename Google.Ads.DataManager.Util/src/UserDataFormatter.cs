@@ -73,7 +73,7 @@ namespace Google.Ads.DataManager.Util
         // RightToLeft starts matching at '$' so stacked suffixes strip in one linear pass and
         // non-matching trailing text fails immediately without backtracking.
         private static readonly Regex FamilyNameSuffixPattern = new Regex(
-            @"(?:(?:,\s*|\s+)(?:jr\.|sr\.|2nd|3rd|iii|ii|iv|v|vi|cpa|dc|dds|vm|jd|md|phd)\s?)+$",
+            @"(?:(?:,\s*|\s+)(?:jr\.|sr\.|2nd|3rd|iii|ii|iv|v|vi|cpa|dc|dds|vm|jd|md|phd)\s*)+$",
             RegexOptions.RightToLeft,
             RegexTimeout
         );
@@ -253,7 +253,7 @@ namespace Google.Ads.DataManager.Util
             }
             familyName = familyName.ToLower(CultureInfo.InvariantCulture);
 
-            familyName = FamilyNameSuffixPattern.Replace(familyName, "");
+            familyName = FamilyNameSuffixPattern.Replace(familyName, "").TrimEnd();
             if (string.IsNullOrEmpty(familyName))
             {
                 throw new ArgumentException(

@@ -141,6 +141,8 @@ namespace Google.Ads.DataManager.Util.Tests
             Assert.That(_formatter.FormatFamilyName("Quinn V"), Is.EqualTo("quinn"));
             Assert.That(_formatter.FormatFamilyName("Quinnvi"), Is.EqualTo("quinnvi"));
             Assert.That(_formatter.FormatFamilyName("Quinn jr. , sr."), Is.EqualTo("quinn"));
+            Assert.That(_formatter.FormatFamilyName("Quinn jr.  , sr."), Is.EqualTo("quinn"));
+            Assert.That(_formatter.FormatFamilyName("Quinn , jr."), Is.EqualTo("quinn"));
             Assert.That(_formatter.FormatFamilyName("Quinn  Jr.  Sr."), Is.EqualTo("quinn"));
             Assert.That(
                 _formatter.FormatFamilyName(
