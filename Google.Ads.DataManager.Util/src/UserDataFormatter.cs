@@ -47,17 +47,46 @@ namespace Google.Ads.DataManager.Util
     {
         private readonly SHA256 _sha256;
 
-        private static readonly Regex WhitespacePattern = new Regex(@"\s");
-        private static readonly Regex PeriodPattern = new Regex(@"\.");
-        private static readonly Regex NonDigitPattern = new Regex(@"\D");
+        private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(2);
+
+        private static readonly Regex WhitespacePattern = new Regex(
+            @"\s",
+            RegexOptions.None,
+            RegexTimeout
+        );
+        private static readonly Regex PeriodPattern = new Regex(
+            @"\.",
+            RegexOptions.None,
+            RegexTimeout
+        );
+        private static readonly Regex NonDigitPattern = new Regex(
+            @"\D",
+            RegexOptions.None,
+            RegexTimeout
+        );
         private static readonly Regex GivenNamePrefixPattern = new Regex(
-            @"(?:mr|mrs|ms|dr)\.(?:\s|$)"
+            @"(?:mr|mrs|ms|dr)\.(?:\s|$)",
+            RegexOptions.None,
+            RegexTimeout
         );
+
+        // RightToLeft starts matching at '$' so stacked suffixes strip in one linear pass and
+        // non-matching trailing text fails immediately without backtracking.
         private static readonly Regex FamilyNameSuffixPattern = new Regex(
-            @"(?:,\s*|\s+)(?:jr\.|sr\.|2nd|3rd|ii|iii|iv|v|vi|cpa|dc|dds|vm|jd|md|phd)\s?$"
+            @"(?:(?:,\s*|\s+)(?:jr\.|sr\.|2nd|3rd|iii|ii|iv|v|vi|cpa|dc|dds|vm|jd|md|phd)\s?)+$",
+            RegexOptions.RightToLeft,
+            RegexTimeout
         );
-        private static readonly Regex AllUppercaseCharsPattern = new Regex(@"^[A-Z]+$");
-        private static readonly Regex SymbolPattern = new Regex(@"[^\w\s]|_");
+        private static readonly Regex AllUppercaseCharsPattern = new Regex(
+            @"^[A-Z]+$",
+            RegexOptions.None,
+            RegexTimeout
+        );
+        private static readonly Regex SymbolPattern = new Regex(
+            @"[^\w\s]|_",
+            RegexOptions.None,
+            RegexTimeout
+        );
 
         /// <summary>
         /// The encoding format to use for hashed data.
@@ -224,10 +253,7 @@ namespace Google.Ads.DataManager.Util
             }
             familyName = familyName.ToLower(CultureInfo.InvariantCulture);
 
-            while (FamilyNameSuffixPattern.IsMatch(familyName))
-            {
-                familyName = FamilyNameSuffixPattern.Replace(familyName, "");
-            }
+            familyName = FamilyNameSuffixPattern.Replace(familyName, "");
             if (string.IsNullOrEmpty(familyName))
             {
                 throw new ArgumentException(

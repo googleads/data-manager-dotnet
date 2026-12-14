@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using System.Diagnostics;
 using NUnit.Framework;
 
 namespace Google.Ads.DataManager.Util.Tests
@@ -135,6 +136,42 @@ namespace Google.Ads.DataManager.Util.Tests
             Assert.That(_formatter.FormatFamilyName("quinn, jr., dds"), Is.EqualTo("quinn"));
             Assert.That(_formatter.FormatFamilyName("Boardds"), Is.EqualTo("boardds"));
             Assert.That(_formatter.FormatFamilyName("lacparm"), Is.EqualTo("lacparm"));
+            Assert.That(_formatter.FormatFamilyName("Quinn III"), Is.EqualTo("quinn"));
+            Assert.That(_formatter.FormatFamilyName("Quinn IV"), Is.EqualTo("quinn"));
+            Assert.That(_formatter.FormatFamilyName("Quinn V"), Is.EqualTo("quinn"));
+            Assert.That(_formatter.FormatFamilyName("Quinnvi"), Is.EqualTo("quinnvi"));
+            Assert.That(_formatter.FormatFamilyName("Quinn jr. , sr."), Is.EqualTo("quinn"));
+            Assert.That(_formatter.FormatFamilyName("Quinn  Jr.  Sr."), Is.EqualTo("quinn"));
+            Assert.That(
+                _formatter.FormatFamilyName(
+                    "Quinn, Jr., Sr., 2nd, 3rd, II, III, IV, V, VI, CPA, DC, DDS, VM, JD, MD, PhD"
+                ),
+                Is.EqualTo("quinn")
+            );
+        }
+
+        [Test]
+        public void TestFormatFamilyName_LargeStackedSuffixes_CompletesInLinearTime()
+        {
+            string stackedSuffixes = "x" + string.Concat(Enumerable.Repeat(" ii", 10000));
+            Stopwatch sw = Stopwatch.StartNew();
+            string formatted = _formatter.FormatFamilyName(stackedSuffixes);
+            sw.Stop();
+
+            Assert.That(formatted, Is.EqualTo("x"));
+            Assert.That(sw.ElapsedMilliseconds, Is.LessThan(2000));
+        }
+
+        [Test]
+        public void TestFormatFamilyName_StackedSuffixesWithNonMatchingTail_DoesNotBacktrack()
+        {
+            string adversarial = "x" + string.Concat(Enumerable.Repeat(" jr.  ", 500)) + "zzz";
+            Stopwatch sw = Stopwatch.StartNew();
+            string formatted = _formatter.FormatFamilyName(adversarial);
+            sw.Stop();
+
+            Assert.That(formatted, Is.EqualTo(adversarial));
+            Assert.That(sw.ElapsedMilliseconds, Is.LessThan(2000));
         }
 
         [Test]
